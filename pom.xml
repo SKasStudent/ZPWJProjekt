@@ -69,7 +69,7 @@
             <version>1.23.2</version>
         </dependency>
 
-        <!-- Lab 8 - logowanie i autoryzacja -->
+        <!-- logowanie i autoryzacja -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>

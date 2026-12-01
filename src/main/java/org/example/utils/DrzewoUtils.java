@@ -118,7 +118,8 @@ public class DrzewoUtils {
     }
 
     private void sprawdzListe(List<Drzewo> drzewa) {
-        if (drzewa == null || drzewa.contains(null)) {
+        if (drzewa == null ||
+                drzewa.stream().anyMatch(drzewo -> drzewo == null)) {
             throw new IllegalArgumentException(
                     "Lista drzew jest niepoprawna"
             );
