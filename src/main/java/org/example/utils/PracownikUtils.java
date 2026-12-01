@@ -118,7 +118,8 @@ public class PracownikUtils {
     }
 
     private void sprawdzListe(List<Pracownik> pracownicy) {
-        if (pracownicy == null || pracownicy.contains(null)) {
+        if (pracownicy == null ||
+                pracownicy.stream().anyMatch(pracownik -> pracownik == null)) {
             throw new IllegalArgumentException(
                     "Lista pracownikow jest niepoprawna"
             );

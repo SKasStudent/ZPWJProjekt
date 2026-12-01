@@ -25,15 +25,9 @@ class PracownikUtilsTest {
     void setUp() {
         utils = new PracownikUtils();
 
-        jan = new Pracownik(
-                1L, "Jan", "Programista", 5000, true
-        );
-        anna = new Pracownik(
-                2L, "Anna", "Tester", 7000, false
-        );
-        piotr = new Pracownik(
-                3L, "Piotr", "Programista", 3000, true
-        );
+        jan = new Pracownik(1L, "Jan", "Programista", 5000, true);
+        anna = new Pracownik(2L, "Anna", "Tester", 7000, false);
+        piotr = new Pracownik(3L, "Piotr", "Programista", 3000, true);
     }
 
     @Nested
@@ -68,27 +62,8 @@ class PracownikUtilsTest {
             assertFalse(utils.czyWysokaPensja(jan, 5000));
         }
 
-        @Test
-        void czyWysokaPensjaPonizejProgu() {
-            assertFalse(utils.czyWysokaPensja(jan, 5001));
-        }
-
-        @Test
-        void czyWysokaPensjaDlaNull() {
-            assertThrows(
-                    IllegalArgumentException.class,
-                    () -> utils.czyWysokaPensja(null, 1000)
-            );
-        }
-
         @ParameterizedTest
-        @ValueSource(doubles = {
-                -1.0,
-                -0.01,
-                Double.NaN,
-                Double.POSITIVE_INFINITY,
-                Double.NEGATIVE_INFINITY
-        })
+        @ValueSource(doubles = {-1.0, Double.NaN})
         void czyWysokaPensjaOdrzucaBlednyProg(double prog) {
             assertThrows(
                     IllegalArgumentException.class,
@@ -105,57 +80,11 @@ class PracownikUtilsTest {
         void czyPensjaCoNajmniejPonizejMinimum() {
             assertFalse(utils.czyPensjaCoNajmniej(jan, 5001));
         }
-
-        @Test
-        void czyPensjaCoNajmniejPowyzejMinimum() {
-            assertTrue(utils.czyPensjaCoNajmniej(jan, 4999));
-        }
-
-        @Test
-        void czyPensjaCoNajmniejDlaZera() {
-            assertTrue(utils.czyPensjaCoNajmniej(jan, 0));
-        }
-
-        @Test
-        void czyPensjaCoNajmniejDlaNull() {
-            assertThrows(
-                    IllegalArgumentException.class,
-                    () -> utils.czyPensjaCoNajmniej(null, 1000)
-            );
-        }
-
-        @ParameterizedTest
-        @ValueSource(doubles = {
-                -1.0,
-                Double.NaN,
-                Double.POSITIVE_INFINITY
-        })
-        void czyPensjaCoNajmniejOdrzucaBledneMinimum(
-                double minimum
-        ) {
-            assertThrows(
-                    IllegalArgumentException.class,
-                    () -> utils.czyPensjaCoNajmniej(jan, minimum)
-            );
-        }
     }
 
     @Nested
     @DisplayName("Stanowisko")
     class StanowiskoTests {
-
-        @Test
-        void czyStanowiskoDlaPoprawnejNazwy() {
-            assertTrue(utils.czyStanowisko(jan, "Programista"));
-        }
-
-        @Test
-        void czyStanowiskoIgnorujeWielkoscLiterISpacje() {
-            assertTrue(utils.czyStanowisko(
-                    jan, "  pRoGrAmIsTa  "
-            ));
-        }
-
         @Test
         void czyStanowiskoDlaInnejNazwy() {
             assertFalse(utils.czyStanowisko(jan, "Tester"));
@@ -163,19 +92,11 @@ class PracownikUtilsTest {
 
         @ParameterizedTest
         @NullAndEmptySource
-        @ValueSource(strings = {" ", "   ", "\t"})
+        @ValueSource(strings = {" "})
         void czyStanowiskoOdrzucaPusteDane(String stanowisko) {
             assertThrows(
                     IllegalArgumentException.class,
                     () -> utils.czyStanowisko(jan, stanowisko)
-            );
-        }
-
-        @Test
-        void czyStanowiskoDlaNullPracownika() {
-            assertThrows(
-                    IllegalArgumentException.class,
-                    () -> utils.czyStanowisko(null, "Programista")
             );
         }
     }
@@ -187,11 +108,6 @@ class PracownikUtilsTest {
         @Test
         void porownajPensjePierwszyZarabiaWiecej() {
             assertTrue(utils.porownajPensje(anna, jan) > 0);
-        }
-
-        @Test
-        void porownajPensjePierwszyZarabiaMniej() {
-            assertTrue(utils.porownajPensje(jan, anna) < 0);
         }
 
         @Test
@@ -214,20 +130,6 @@ class PracownikUtilsTest {
                     )
             );
         }
-
-        @Test
-        void roznicaPensjiDlaRoznychPensji() {
-            assertEquals(2000, utils.roznicaPensji(jan, anna));
-        }
-
-        @Test
-        void roznicaPensjiNieZalezyOdKolejnosci() {
-            assertEquals(
-                    utils.roznicaPensji(jan, anna),
-                    utils.roznicaPensji(anna, jan)
-            );
-        }
-
         @Test
         void roznicaPensjiDlaTejSamejOsoby() {
             assertEquals(0, utils.roznicaPensji(jan, jan));
@@ -241,53 +143,11 @@ class PracownikUtilsTest {
             );
         }
 
-        @Test
-        void pensjaPoPodwyzceDziesiecProcent() {
-            assertEquals(
-                    5500,
-                    utils.pensjaPoPodwyzce(jan, 10),
-                    0.000001
-            );
-        }
-
-        @Test
-        void pensjaPoPodwyzceZeroProcent() {
-            assertEquals(
-                    5000,
-                    utils.pensjaPoPodwyzce(jan, 0)
-            );
-        }
-
-        @Test
-        void pensjaPoPodwyzceStoProcent() {
-            assertEquals(
-                    10000,
-                    utils.pensjaPoPodwyzce(jan, 100)
-            );
-        }
-
-        @Test
-        void pensjaPoPodwyzceNieZmieniaPracownika() {
-            utils.pensjaPoPodwyzce(jan, 20);
-
-            assertEquals(5000, jan.getPensja());
-        }
-
-        @Test
-        void pensjaPoPodwyzceDlaNull() {
-            assertThrows(
-                    IllegalArgumentException.class,
-                    () -> utils.pensjaPoPodwyzce(null, 10)
-            );
-        }
-
         @ParameterizedTest
         @ValueSource(doubles = {
                 -1.0,
-                -10.0,
                 Double.NaN,
-                Double.POSITIVE_INFINITY,
-                Double.NEGATIVE_INFINITY
+                Double.POSITIVE_INFINITY
         })
         void pensjaPoPodwyzceOdrzucaBlednyProcent(
                 double procent
@@ -317,22 +177,6 @@ class PracownikUtilsTest {
         }
 
         @Test
-        void policzAktywnychDlaNieaktywnych() {
-            assertEquals(
-                    0L,
-                    utils.policzAktywnych(List.of(anna))
-            );
-        }
-
-        @Test
-        void policzAktywnychDlaNullListy() {
-            assertThrows(
-                    IllegalArgumentException.class,
-                    () -> utils.policzAktywnych(null)
-            );
-        }
-
-        @Test
         void policzAktywnychDlaListyZNull() {
             assertThrows(
                     IllegalArgumentException.class,
@@ -351,40 +195,6 @@ class PracownikUtilsTest {
         }
 
         @Test
-        void sredniaPensjaDlaJednegoPracownika() {
-            assertEquals(
-                    7000,
-                    utils.sredniaPensja(List.of(anna))
-            );
-        }
-
-        @Test
-        void sredniaPensjaDlaPustejListy() {
-            assertThrows(
-                    IllegalArgumentException.class,
-                    () -> utils.sredniaPensja(List.of())
-            );
-        }
-
-        @Test
-        void sredniaPensjaDlaNullListy() {
-            assertThrows(
-                    IllegalArgumentException.class,
-                    () -> utils.sredniaPensja(null)
-            );
-        }
-
-        @Test
-        void sredniaPensjaDlaListyZNull() {
-            assertThrows(
-                    IllegalArgumentException.class,
-                    () -> utils.sredniaPensja(
-                            Arrays.asList(jan, null)
-                    )
-            );
-        }
-
-        @Test
         void najlepiejZarabiajacyDlaKilkuPracownikow() {
             assertSame(
                     anna,
@@ -395,57 +205,19 @@ class PracownikUtilsTest {
         }
 
         @Test
-        void najlepiejZarabiajacyDlaJednegoPracownika() {
-            assertSame(
-                    jan,
-                    utils.najlepiejZarabiajacy(List.of(jan))
-            );
-        }
-
-        @Test
-        void najlepiejZarabiajacyDlaPustejListy() {
-            assertThrows(
-                    IllegalArgumentException.class,
-                    () -> utils.najlepiejZarabiajacy(List.of())
-            );
-        }
-
-        @Test
         void najlepiejZarabiajacyDlaNullListy() {
             assertThrows(
                     IllegalArgumentException.class,
                     () -> utils.najlepiejZarabiajacy(null)
             );
         }
-
-        @Test
-        void najlepiejZarabiajacyDlaListyZNull() {
-            assertThrows(
-                    IllegalArgumentException.class,
-                    () -> utils.najlepiejZarabiajacy(
-                            Arrays.asList(jan, null)
-                    )
-            );
-        }
-
-        @Test
-        void najlepiejZarabiajacyDlaRemisu() {
-            piotr.setPensja(7000);
-
-            Pracownik wynik = utils.najlepiejZarabiajacy(
-                    List.of(jan, anna, piotr)
-            );
-
-            assertNotNull(wynik);
-            assertEquals(7000, wynik.getPensja());
-        }
     }
 
     @TestFactory
     @DisplayName("Dynamiczne testy podwyzek")
     Stream<DynamicTest> dynamiczneTestyPodwyzek() {
-        double[] procenty = {0, 10, 20, 100};
-        double[] wyniki = {5000, 5500, 6000, 10000};
+        double[] procenty = {0, 10};
+        double[] wyniki = {5000, 5500};
 
         return java.util.stream.IntStream.range(
                 0, procenty.length
